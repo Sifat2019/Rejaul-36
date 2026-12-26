@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#006a4e" />
+  <title>আত্-তাক্বওয়া ফাউন্ডেশন — হিসাব ও সদস্য ম্যানেজার</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f6f4;
+      --card: #ffffff;
+      --text: #06281e;
+      --muted: #4b635b;
+      --border: #cfe2da;
+      --bd-green: #006a4e;
+      --bd-green-dark: #004734;
+      --bd-red: #f42a41;
+      --bd-red-dark: #c8172d;
+      --shadow: 0 10px 26px rgba(0, 71, 52, 0.09);
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Hind Siliguri', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at top left, rgba(0, 106, 78, 0.18), transparent 40%),
+        radial-gradient(circle at top right, rgba(244, 42, 65, 0.14), transparent 36%),
+        radial-gradient(circle at bottom center, rgba(0, 106, 78, 0.11), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 92px;
+    }
+
+    .ico-svg { width: 20px; height: 20px; display: inline-block; vertical-align: middle; flex-shrink: 0; }
+    .tile-icon .ico-svg { width: 24px; height: 24px; }
+    .bnav-btn .ico-svg { width: 21px; height: 21px; }
+
+    /* Lock Screen */
+    .lock-screen {
+      position: fixed; inset: 0;
+      background: linear-gradient(145deg, #003829 0%, var(--bd-green) 58%, #7f1120 100%);
+      z-index: 999; display: flex; align-items: center; justify-content: center; padding: 20px; color: #fff;
+    }
+    .lock-box {
+      width: 100%; max-width: 360px; background: rgba(255, 255, 255, 0.13);
+      backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 26px; padding: 28px 22px; text-align: center; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+    .brand-emblem-lock {
+      width: 84px; height: 84px; border-radius: 24px; background: rgba(255, 255, 255, 0.98);
+      display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.25); padding: 8px;
+    }
+    .pin-dots { display: flex; justify-content: center; gap: 12px; margin: 18px 0; }
+    .pin-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.8); background: transparent; transition: 0.15s; }
+    .pin-dot.filled { background: var(--bd-red); border-color: #fff; transform: scale(1.12); }
+    .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+    .key-btn { background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.24); color: #fff; border-radius: 16px; padding: 14px 0; font-size: 1.35rem; font-weight: 700; cursor: pointer; }
+    .key-btn:active { transform: scale(0.94); background: rgba(244, 42, 65, 0.45); }
+    .lock-error { min-height: 22px; color: #ffe4e6; font-size: 0.9rem; font-weight: 600; margin-top: 6px; }
+
+    .container { max-width: 720px; margin: 0 auto; padding: 12px; }
+
+    /* Topbar */
+    .topbar {
+      background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(12px);
+      border: 1px solid var(--border); border-bottom: 3px solid var(--bd-red);
+      border-radius: 18px; padding: 9px 12px; display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; box-shadow: var(--shadow); position: sticky; top: 10px; z-index: 60; margin-bottom: 14px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .topbar-flag { width: 32px; height: 32px; border-radius: 10px; background: #f4faf7; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .topbar-title { font-size: 1.03rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--bd-green-dark); }
+    .topbar-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    /* Views */
+    .view-section { display: none; animation: fadeIn 0.2s ease; }
+    .view-section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Hero */
+    .mini-hero {
+      background: linear-gradient(125deg, var(--bd-green-dark) 0%, var(--bd-green) 62%, var(--bd-red) 135%);
+      color: #fff; border-radius: 22px; padding: 16px 18px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      box-shadow: 0 14px 30px rgba(0, 106, 78, 0.26); margin-bottom: 14px;
+      border-bottom: 4px solid var(--bd-red);
+    }
+    .hero-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .hero-emblem {
+      width: 60px; height: 60px; border-radius: 18px; background: rgba(255, 255, 255, 0.98);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0; padding: 5px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
+    }
+    .mini-hero h1 { font-size: 1.18rem; font-weight: 700; line-height: 1.25; }
+    .mini-hero p  { font-size: 0.83rem; opacity: 0.94; line-height: 1.3; }
+    .mini-clock { background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.28); padding: 7px 11px; border-radius: 14px; text-align: right; flex-shrink: 0; }
+    .mini-clock .time { font-size: 0.94rem; font-weight: 700; line-height: 1.2; }
+    .mini-clock .date { font-size: 0.72rem; opacity: 0.94; }
+
+    /* Menu Grid */
+    .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .menu-tile {
+      background: #fff; border: 1px solid var(--border); border-radius: 20px;
+      padding: 15px 14px; display: flex; flex-direction: column; gap: 10px; cursor: pointer;
+      box-shadow: var(--shadow); transition: 0.16s; text-align: left; width: 100%;
+    }
+    .menu-tile:active { transform: scale(0.97); }
+    .tile-top { display: flex; align-items: center; justify-content: space-between; }
+    .tile-icon { width: 48px; height: 48px; border-radius: 15px; display: flex; align-items: center; justify-content: center; color: #fff; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12); }
+    .ti-income  { background: linear-gradient(135deg, var(--bd-green-dark), var(--bd-green)); }
+    .ti-expense { background: linear-gradient(135deg, var(--bd-red-dark), var(--bd-red)); }
+    .ti-report  { background: linear-gradient(135deg, #00553e, #15803d); }
+    .ti-members { background: linear-gradient(135deg, var(--bd-green), #0f9d76); }
+    .ti-bill    { background: linear-gradient(135deg, #b91c1c, var(--bd-red)); }
+    .ti-lock    { background: linear-gradient(135deg, #06281e, var(--bd-green-dark)); }
+
+    .tile-title { font-size: 1rem; font-weight: 700; color: var(--text); }
+    .tile-value { font-size: 1.22rem; font-weight: 700; color: var(--bd-green-dark); line-height: 1.2; }
+    .tile-sub   { font-size: 0.78rem; color: var(--muted); }
+
+    /* Buttons */
+    .btn { border: none; border-radius: 12px; padding: 10px 14px; font-size: 0.92rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: 0.15s; color: #fff; }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: linear-gradient(135deg, var(--bd-green-dark), var(--bd-green)); }
+    .btn-success { background: linear-gradient(135deg, var(--bd-green), #047857); }
+    .btn-warning { background: linear-gradient(135deg, var(--bd-red-dark), var(--bd-red)); }
+    .btn-danger  { background: linear-gradient(135deg, var(--bd-red-dark), var(--bd-red)); }
+    .btn-teal    { background: linear-gradient(135deg, var(--bd-green-dark), var(--bd-green)); }
+    .btn-dark    { background: var(--bd-green-dark); }
+    .btn-outline { background: #fff; color: var(--bd-green-dark); border: 1px solid var(--border); }
+    .btn-sm      { padding: 6px 10px; font-size: 0.8rem; border-radius: 9px; }
+
+    /* Cards & Forms */
+    .section-card { background: #fff; border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 14px; }
+    .section-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 10px; border-bottom: 2px solid #e6f2ed; margin-bottom: 14px; flex-wrap: wrap; }
+    .section-header h2 { font-size: 1.08rem; font-weight: 700; display: flex; align-items: center; gap: 7px; color: var(--bd-green-dark); }
+
+    .form-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 12px; }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+    .req-star { color: var(--bd-red); font-weight: 700; }
+
+    input, select { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border); background: #f8fbf9; font-size: 0.96rem; color: var(--text); outline: none; }
+    input:focus, select:focus { border-color: var(--bd-green); background: #fff; box-shadow: 0 0 0 3px rgba(0, 106, 78, 0.16); }
+
+    .filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px; padding: 9px 10px; background: #f4faf7; border-radius: 13px; border: 1px solid var(--border); }
+    .summary-pill { margin-left: auto; font-weight: 700; font-size: 0.9rem; color: var(--bd-green-dark); }
+
+    /* KPI Strip */
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .kpi-box { border: 1px solid var(--border); border-radius: 14px; padding: 10px; background: #f4faf7; text-align: center; }
+    .kpi-box .lbl { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+    .kpi-box .val { font-size: 1.06rem; font-weight: 700; margin-top: 2px; }
+
+    /* Grouped Cards */
+    .date-group { border: 1px solid #b7d4c8; border-radius: 16px; overflow: hidden; margin-bottom: 14px; background: #fff; }
+    .date-group-header { background: #eef7f3; border-bottom: 1px solid var(--border); padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 0.92rem; color: var(--bd-green-dark); }
+    .date-group-body { padding: 9px 10px; display: flex; flex-direction: column; gap: 8px; }
+    .date-group-footer { background: #e6f2ed; border-top: 1px solid var(--border); padding: 10px 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; font-weight: 700; font-size: 0.92rem; }
+
+    .item-row { display: flex; flex-direction: column; gap: 8px; padding: 11px 12px; border: 1px solid var(--border); border-radius: 13px; background: #fff; }
+    .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .item-title { font-weight: 700; font-size: 0.98rem; }
+    .item-meta { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; font-size: 0.78rem; color: var(--muted); }
+    .item-bottom { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; padding-top: 6px; border-top: 1px dashed #cfe2da; }
+
+    .badge { display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; border-radius: 99px; font-size: 0.74rem; font-weight: 600; }
+    .badge-red    { background: #ffe4e6; color: var(--bd-red-dark); }
+    .badge-green  { background: #dcfce7; color: var(--bd-green-dark); }
+    .badge-amber  { background: #fef2f2; color: var(--bd-red); border: 1px solid #fecdd3; }
+    .badge-blue   { background: #e6f4ef; color: var(--bd-green); }
+    .badge-gray   { background: #f1f5f9; color: #475569; }
+
+    .amount { font-weight: 700; font-size: 1.02rem; }
+    .amount-green { color: var(--bd-green); }
+    .amount-red   { color: var(--bd-red); }
+    .amount-blue  { color: var(--bd-green-dark); }
+
+    .empty-state { text-align: center; padding: 20px 12px; color: var(--muted); background: #f4faf7; border: 1px dashed #a7cbbd; border-radius: 13px; font-size: 0.9rem; }
+
+    /* Canvas Bill */
+    .bill-canvas-wrap { width: 100%; overflow-x: auto; border-radius: 16px; border: 1px solid var(--border); background: #f4faf7; padding: 10px; margin-top: 10px; text-align: center; }
+    canvas#billCanvas { max-width: 100%; height: auto; border-radius: 12px; box-shadow: 0 10px 24px rgba(0, 71, 52, 0.14); }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(255, 255, 255, 0.97); backdrop-filter: blur(14px);
+      border-top: 2px solid var(--bd-green); display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px 8px; z-index: 80; box-shadow: 0 -8px 24px rgba(0, 71, 52, 0.1);
+    }
+    .bnav-btn { background: transparent; border: none; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.72rem; font-weight: 700; color: var(--muted); cursor: pointer; padding: 4px 2px; border-radius: 10px; }
+    .bnav-btn.active { color: var(--bd-red); background: rgba(0, 106, 78, 0.11); }
+
+    /* Modal & Toast */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 40, 29, 0.6); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 220; padding: 16px; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #fff; width: 100%; max-width: 420px; border-radius: 20px; padding: 20px; max-height: 90vh; overflow-y: auto; border-top: 4px solid var(--bd-green); }
+    .modal h3 { font-size: 1.15rem; margin-bottom: 6px; color: var(--bd-green-dark); }
+    .modal p { font-size: 0.9rem; color: var(--muted); margin-bottom: 12px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+    .toast { position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%) translateY(14px); background: var(--bd-green-dark); border-left: 4px solid var(--bd-red); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 0.88rem; opacity: 0; pointer-events: none; transition: 0.22s; z-index: 320; white-space: nowrap; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <!-- Reusable Modern SVG Icons -->
+  <svg style="display:none" aria-hidden="true">
+    <symbol id="bd-flag-map" viewBox="0 0 64 64">
+      <rect x="3" y="8" width="44" height="28" rx="4" fill="#006a4e"/>
+      <circle cx="24" cy="22" r="9.5" fill="#f42a41"/>
+      <path d="M40 24c4.5-1 8.5 1 11.5 4.2 2.4 2.6 2.8 6.8 5.2 9.4 2.2 2.4 3.4 6.2 1.2 9.5-2.1 3.1-5.8 4.4-8.8 6.2-3 1.8-6.4 1.6-9.5.3-2.6-1.1-5.2-2.6-6.2-5.4-1.2-3.3 1.1-7.2-.6-10.3-1.4-2.5-3.2-4.8-2.6-7.7.6-2.9 4.2-2.2 8.6-3z" fill="#006a4e" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="48" cy="44" r="4.2" fill="#f42a41"/>
+    </symbol>
+    <symbol id="ic-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></symbol>
+    <symbol id="ic-wallet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M16 12h5v4h-5a2 2 0 0 1 0-4z"/></symbol>
+    <symbol id="ic-expense" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/><path d="M5 19h14"/></symbol>
+    <symbol id="ic-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></symbol>
+    <symbol id="ic-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="ic-receipt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></symbol>
+    <symbol id="ic-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="ic-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="ic-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+    <symbol id="ic-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></symbol>
+    <symbol id="ic-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
+    <symbol id="ic-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol>
+    <symbol id="ic-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4h8v2"/></symbol>
+    <symbol id="ic-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+    <symbol id="ic-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+    <symbol id="ic-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="ic-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+    <symbol id="ic-droplet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></symbol>
+  </svg>
+
+  <!-- Lock Screen -->
+  <div id="lockScreen" class="lock-screen">
+    <div class="lock-box">
+      <div class="brand-emblem-lock"><svg style="width:66px;height:66px;"><use href="#bd-flag-map"/></svg></div>
+      <h2 style="font-size:1.35rem;font-weight:700;">আত্-তাক্বওয়া ফাউন্ডেশন</h2>
+      <p style="font-size:0.86rem;opacity:0.92;margin-top:4px;">পিন দিন (ডিফল্ট: ১২৩৪)</p>
+      <div class="pin-dots" id="pinDots">
+        <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+      </div>
+      <div class="lock-error" id="lockError"></div>
+      <div class="keypad">
+        <button class="key-btn" onclick="pressPin('1')">১</button>
+        <button class="key-btn" onclick="pressPin('2')">২</button>
+        <button class="key-btn" onclick="pressPin('3')">৩</button>
+        <button class="key-btn" onclick="pressPin('4')">৪</button>
+        <button class="key-btn" onclick="pressPin('5')">৫</button>
+        <button class="key-btn" onclick="pressPin('6')">৬</button>
+        <button class="key-btn" onclick="pressPin('7')">৭</button>
+        <button class="key-btn" onclick="pressPin('8')">৮</button>
+        <button class="key-btn" onclick="pressPin('9')">৯</button>
+        <button class="key-btn" onclick="clearPin()">মুছুন</button>
+        <button class="key-btn" onclick="pressPin('0')">০</button>
+        <button class="key-btn" onclick="backspacePin()">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="btn btn-dark btn-sm" id="backHomeBtn" onclick="switchView('home')" style="display:none;">←</button>
+        <div class="topbar-flag"><svg style="width:24px;height:24px;"><use href="#bd-flag-map"/></svg></div>
+        <div class="topbar-title" id="topbarTitle">আত্-তাক্বওয়া ফাউন্ডেশন</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-warning btn-sm" onclick="switchView('bill')"><svg class="ico-svg"><use href="#ic-receipt"/></svg> বিল</button>
+        <button class="btn btn-outline btn-sm" id="exportBtn" title="ব্যাকআপ"><svg class="ico-svg"><use href="#ic-download"/></svg></button>
+        <button class="btn btn-outline btn-sm" id="importBtn" title="ইমপোর্ট"><svg class="ico-svg"><use href="#ic-upload"/></svg></button>
+        <input type="file" id="importFile" accept=".json" style="display:none;" />
+        <button class="btn btn-dark btn-sm" onclick="lockApp()" title="লক"><svg class="ico-svg"><use href="#ic-lock"/></svg></button>
+      </div>
+    </header>
+
+    <!-- 1. HOME -->
+    <section id="view-home" class="view-section active">
+      <div class="mini-hero">
+        <div class="hero-brand">
+          <div class="hero-emblem"><svg style="width:48px;height:48px;"><use href="#bd-flag-map"/></svg></div>
+          <div>
+            <h1>আত্-তাক্বওয়া ফাউন্ডেশন</h1>
+            <p>স্বেচ্ছায় রক্তদান ও সমাজকল্যাণ • ৩ দিন পর ডিলিট লক</p>
+          </div>
+        </div>
+        <div class="mini-clock">
+          <div class="time" id="liveTime">--:--:--</div>
+          <div class="date" id="liveDate">লোড হচ্ছে...</div>
+        </div>
+      </div>
+
+      <div class="menu-grid">
+        <button class="menu-tile" onclick="switchView('income')">
+          <div class="tile-top"><div class="tile-icon ti-income"><svg class="ico-svg"><use href="#ic-wallet"/></svg></div><span class="badge badge-green">আয়</span></div>
+          <div>
+            <div class="tile-title">সংগঠনের আয়</div>
+            <div class="tile-value" id="tileIncome">৳ ০</div>
+            <div class="tile-sub">চাঁদা ও অন্যান্য উৎস</div>
+          </div>
+        </button>
+
+        <button class="menu-tile" onclick="switchView('expense')">
+          <div class="tile-top"><div class="tile-icon ti-expense"><svg class="ico-svg"><use href="#ic-expense"/></svg></div><span class="badge badge-red">ব্যয়</span></div>
+          <div>
+            <div class="tile-title">খাতভিত্তিক ব্যয়</div>
+            <div class="tile-value" id="tileExpense">৳ ০</div>
+            <div class="tile-sub" id="tileBalance">স্থিতি: ৳ ০</div>
+          </div>
+        </button>
+
+        <button class="menu-tile" onclick="switchView('report')">
+          <div class="tile-top"><div class="tile-icon ti-report"><svg class="ico-svg"><use href="#ic-chart"/></svg></div><span class="badge badge-blue">হিসাব</span></div>
+          <div>
+            <div class="tile-title">মাসিক আয় ও ব্যয়</div>
+            <div class="tile-value" id="tileMonthNet">৳ ০</div>
+            <div class="tile-sub">সদস্যভিত্তিক চাঁদা দেখুন</div>
+          </div>
+        </button>
+
+        <button class="menu-tile" onclick="switchView('members')">
+          <div class="tile-top"><div class="tile-icon ti-members"><svg class="ico-svg"><use href="#ic-users"/></svg></div><span class="badge badge-green">সদস্য</span></div>
+          <div>
+            <div class="tile-title">সদস্য প্রোফাইল</div>
+            <div class="tile-value" id="tileMemberCount">০ জন</div>
+            <div class="tile-sub">নতুন সদস্য যুক্ত করুন</div>
+          </div>
+        </button>
+
+        <button class="menu-tile" onclick="switchView('bill')">
+          <div class="tile-top"><div class="tile-icon ti-bill"><svg class="ico-svg"><use href="#ic-receipt"/></svg></div><span class="badge badge-amber">PNG</span></div>
+          <div>
+            <div class="tile-title">বিল / রিপোর্ট ইমেজ</div>
+            <div class="tile-value" style="font-size:1rem;">রিসিট সেভ</div>
+            <div class="tile-sub">মাসিক ও সদস্যের বিল</div>
+          </div>
+        </button>
+
+        <button class="menu-tile" onclick="switchView('security')">
+          <div class="tile-top"><div class="tile-icon ti-lock"><svg class="ico-svg"><use href="#ic-shield"/></svg></div><span class="badge badge-gray">PIN</span></div>
+          <div>
+            <div class="tile-title">সেটিংস ও পিন</div>
+            <div class="tile-value" style="font-size:1rem;" id="tileAdminName">এম. রেজাউল</div>
+            <div class="tile-sub">পাসওয়ার্ড পরিবর্তন</div>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. INCOME -->
+    <section id="view-income" class="view-section">
+      <div class="section-card">
+        <div class="section-header">
+          <h2><svg class="ico-svg"><use href="#ic-wallet"/></svg> সংগঠনের আয় (চাঁদা ও অন্যান্য)</h2>
+          <span class="badge badge-green">৩ দিন পর লক</span>
+        </div>
+
+        <form id="incomeForm" class="form-grid">
+          <div class="form-row-2">
+            <div class="field">
+              <label>আয়ের ধরন</label>
+              <select id="incType" onchange="toggleIncomeMemberField()">
+                <option value="chanda">সদস্যের চাঁদা</option>
+                <option value="other">অন্যান্য উৎস (অনুদান/ক্যাম্প)</option>
+              </select>
+            </div>
+            <div class="field"><label>তারিখ</label><input type="date" id="incDate" required /></div>
+          </div>
+
+          <div class="field" id="incMemberWrap">
+            <label>সদস্যের নাম</label>
+            <select id="incMemberSelect"></select>
+          </div>
+
+          <div class="form-row-2">
+            <div class="field"><label>মাস (চাঁদার জন্য)</label><input type="month" id="incMonth" /></div>
+            <div class="field"><label>পরিমাণ (৳)</label><input type="number" id="incAmount" min="0" step="any" placeholder="২০০" required /></div>
+          </div>
+
+          <div class="field">
+            <label>উৎস / বিবরণ</label>
+            <input type="text" id="incNote" placeholder="যেমন: মাসিক চাঁদা বা রক্তদান ক্যাম্প অনুদান" required />
+          </div>
+
+          <button type="submit" class="btn btn-success"><svg class="ico-svg"><use href="#ic-plus"/></svg> আয় যুক্ত করুন</button>
+        </form>
+
+        <div class="filter-bar">
+          <input type="month" id="incFilterMonth" style="max-width:160px;" />
+          <button class="btn btn-outline btn-sm" onclick="setIncFilter('all')">সব</button>
+          <button class="btn btn-outline btn-sm" onclick="setIncFilter('chanda')">চাঁদা</button>
+          <button class="btn btn-outline btn-sm" onclick="setIncFilter('other')">অন্যান্য</button>
+          <div class="summary-pill" id="incTotalPill">মোট: ৳ ০</div>
+        </div>
+        <div id="incomeList"></div>
+      </div>
+    </section>
+
+    <!-- 3. EXPENSE -->
+    <section id="view-expense" class="view-section">
+      <div class="section-card">
+        <div class="section-header">
+          <h2><svg class="ico-svg"><use href="#ic-expense"/></svg> সংগঠনের ব্যয় (খাতভিত্তিক)</h2>
+          <span class="badge badge-red">খাত সংরক্ষণ</span>
+        </div>
+
+        <form id="expenseForm" class="form-grid">
+          <div class="form-row-2">
+            <div class="field"><label>তারিখ</label><input type="date" id="expDate" required /></div>
+            <div class="field">
+              <label>ব্যয়ের খাত</label>
+              <select id="expCategory">
+                <option value="কার্যালয় নির্মাণ ও ভাড়া">কার্যালয় নির্মাণ ও ভাড়া</option>
+                <option value="রক্তদান ও স্বেচ্ছাসেবা">রক্তদান ও স্বেচ্ছাসেবা</option>
+                <option value="ত্রাণ ও খাদ্য সহায়তা">ত্রাণ ও খাদ্য সহায়তা</option>
+                <option value="চিকিৎসা সহায়তা">চিকিৎসা সহায়তা</option>
+                <option value="প্রিন্ট, ব্যানার ও কাগজ">প্রিন্ট, ব্যানার ও কাগজ</option>
+                <option value="আপ্যায়ন ও সভা">আপ্যায়ন ও সভা</option>
+                <option value="অন্যান্য ব্যয়">অন্যান্য ব্যয়</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="field"><label>বিবরণ</label><input type="text" id="expNote" placeholder="যেমন: সিমেন্ট/রড বা ব্যানার প্রিন্ট" required /></div>
+            <div class="field"><label>পরিমাণ (৳)</label><input type="number" id="expAmount" min="0" step="any" placeholder="৫০০" required /></div>
+          </div>
+
+          <button type="submit" class="btn btn-danger"><svg class="ico-svg"><use href="#ic-plus"/></svg> ব্যয় যুক্ত করুন</button>
+        </form>
+
+        <div class="filter-bar">
+          <input type="month" id="expFilterMonth" style="max-width:160px;" />
+          <select id="expFilterCat" style="max-width:185px;">
+            <option value="all">সব খাত</option>
+            <option value="কার্যালয় নির্মাণ ও ভাড়া">কার্যালয় নির্মাণ ও ভাড়া</option>
+            <option value="রক্তদান ও স্বেচ্ছাসেবা">রক্তদান ও স্বেচ্ছাসেবা</option>
+            <option value="ত্রাণ ও খাদ্য সহায়তা">ত্রাণ ও খাদ্য সহায়তা</option>
+            <option value="চিকিৎসা সহায়তা">চিকিৎসা সহায়তা</option>
+            <option value="প্রিন্ট, ব্যানার ও কাগজ">প্রিন্ট, ব্যানার ও কাগজ</option>
+            <option value="আপ্যায়ন ও সভা">আপ্যায়ন ও সভা</option>
+            <option value="অন্যান্য ব্যয়">অন্যান্য ব্যয়</option>
+          </select>
+          <div class="summary-pill" id="expTotalPill">মোট: ৳ ০</div>
+        </div>
+        <div id="expenseList"></div>
+      </div>
+    </section>
+
+    <!-- 4. MONTHLY REPORT & MEMBER CHANDA HISTORY -->
+    <section id="view-report" class="view-section">
+      <div class="section-card">
+        <div class="section-header">
+          <h2><svg class="ico-svg"><use href="#ic-chart"/></svg> মাসিক আয় ও ব্যয় হিসাব</h2>
+          <input type="month" id="reportMonth" style="max-width:165px;" onchange="renderReport()" />
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-box"><div class="lbl">মাসিক আয়</div><div class="val amount-green" id="repIncome">৳ ০</div></div>
+          <div class="kpi-box"><div class="lbl">মাসিক ব্যয়</div><div class="val amount-red" id="repExpense">৳ ০</div></div>
+          <div class="kpi-box"><div class="lbl">নিট স্থিতি</div><div class="val amount-blue" id="repNet">৳ ০</div></div>
+        </div>
+        <div id="expenseCategoryBreakdown"></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-header">
+          <h2><svg class="ico-svg"><use href="#ic-users"/></svg> সদস্য অনুযায়ী চাঁদার হিস্ট্রি</h2>
+          <span class="badge badge-green">তারিখ ও বারসহ</span>
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <label>সদস্য নির্বাচন করুন</label>
+          <select id="memberHistorySelect" onchange="renderMemberHistory()"></select>
+        </div>
+        <div id="memberHistorySummary" class="filter-bar" style="display:none;"></div>
+        <div id="memberHistoryList"></div>
+      </div>
+    </section>
+
+    <!-- 5. MEMBERS PROFILE -->
+    <section id="view-members" class="view-section">
+      <div class="section-card">
+        <div class="section-header">
+          <h2><svg class="ico-svg"><use href="#ic-users"/></svg> সদস্য প্রোফাইল ও নতুন সদস্য</h2>
+          <span class="badge badge-green" id="memberCountBadge">০ জন</span>
+        </div>
+
+        <form id="memberForm" class="form-grid">
+          <div class="form-row-2">
+            <div class="field"><label>সদস্যের নাম <span class="req-star">*</span></label><input type="text" id="memName" placeholder="যেমন: মো: সোয়াইব" required /></div>
+            <div class="field"><label>পদ <span class="req-star">*</span></label><input type="text" id="memRole" placeholder="যেমন: সাংগঠনিক সম্পাদক" required /></div>
+          </div>
+
+          <div class="field">
+            <label>ঠিকানা <span class="req-star">*</span></label>
+            <input type="text" id="memAddress" placeholder="গ্রাম/মহল্লা, ইউনিয়ন, উপজেলা, জেলা" required />
+          </div>
+
+          <div class="form-row-2">
+            <div class="field"><label>মোবাইল নম্বর (ঐচ্ছিক)</label><input type="text" id="memPhone" placeholder="017xxxxxxxx" /></div>
+            <div class="field">
+              <label>রক্তের গ্রুপ (ঐচ্ছিক)</label>
+              <select id="memBlood">
+                <option value="">নির্বাচন করুন (ঐচ্ছিক)</option>
+                <option value="A+">A+</option><option value="A-">A-</option>
+                <option value="B+">B+</option><option value="B-">B-</option>
+                <option value="O+">O+</option><option value="O-">O-</option>
+                <option value="AB+">AB+</option><option value="AB-">AB-</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field"><label>যোগদানের তারিখ</label><input type="date" id="memJoinDate" required /></div>
+          <button type="submit" class="btn btn-teal"><svg class="ico-svg"><use href="#ic-plus"/></svg> নতুন সদস্য যুক্ত করুন</button>
+        </form>
+
+        <div id="memberList"></div>
+      </div>
+    </section>
+
+    <!-- 6. BILL / RECEIPT IMAGE GENERATOR -->
+    <section id="view-bill" class="view-section">
+      <div class="section-card">
+        <div class="section-header">
+          <h2><svg class="ico-svg"><use href="#ic-receipt"/></svg> বিল / রিপোর্ট ইমেজ</h2>
+          <span class="badge badge-amber">PNG</span>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-row-2">
+            <div class="field">
+              <label>রিপোর্টের ধরন</label>
+              <select id="billMode" onchange="toggleBillFields(); generateBillImage();">
+                <option value="month_summary">মাসিক আয়-ব্যয় রিপোর্ট</option>
+                <option value="member_chanda">সদস্যের চাঁদার বিবরণী</option>
+                <option value="expense_cat">খাতভিত্তিক ব্যয় রিপোর্ট</option>
+              </select>
+            </div>
+            <div class="field" id="billMonthWrap">
+              <label>মাস</label>
+              <input type="month" id="billMonth" onchange="generateBillImage()" />
+            </div>
+          </div>
+
+          <div class="field" id="billMemberWrap" style="display:none;">
+            <label>সদস্য নির্বাচন</label>
+            <select id="billMemberSelect" onchange="generateBillImage()"></select>
+          </div>
+
+          <div class="form-row-2">
+            <button class="btn btn-primary" onclick="generateBillImage()"><svg class="ico-svg"><use href="#ic-refresh"/></svg> বিল প্রস্তুত করুন</button>
+            <button class="btn btn-success" onclick="downloadBillImage()"><svg class="ico-svg"><use href="#ic-camera"/></svg> মোবাইলে ইমেজ সেভ</button>
+          </div>
+        </div>
+
+        <div class="bill-canvas-wrap">
+          <canvas id="billCanvas" width="600" height="760"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. SECURITY & SETTINGS -->
+    <section id="view-security" class="view-section">
+      <div class="section-card">
+        <div class="section-header"><h2><svg class="ico-svg"><use href="#ic-shield"/></svg> সেটিংস ও অ্যাডমিন</h2></div>
+        <div class="field" style="margin-bottom:10px;"><label>অ্যাডমিনের নাম</label><input type="text" id="secAdminName" /></div>
+        <button class="btn btn-teal" style="width:100%;margin-bottom:16px;" onclick="saveSettings()">নাম সেভ করুন</button>
+
+        <div class="section-header"><h2><svg class="ico-svg"><use href="#ic-lock"/></svg> পাসওয়ার্ড পরিবর্তন</h2></div>
+        <div class="field" style="margin-bottom:8px;"><label>বর্তমান পাসওয়ার্ড</label><input type="password" id="oldPinInput" maxlength="8" placeholder="ডিফল্ট: 1234" /></div>
+        <div class="field" style="margin-bottom:10px;"><label>নতুন পাসওয়ার্ড (কমপক্ষে ৪ সংখ্যা)</label><input type="password" id="newPinInput" maxlength="8" placeholder="নতুন পিন" /></div>
+        <button class="btn btn-dark" style="width:100%;" onclick="changePin()">পাসওয়ার্ড পরিবর্তন করুন</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <button class="bnav-btn active" data-nav="home" onclick="switchView('home')"><svg class="ico-svg"><use href="#ic-home"/></svg>হোম</button>
+    <button class="bnav-btn" data-nav="income" onclick="switchView('income')"><svg class="ico-svg"><use href="#ic-wallet"/></svg>আয়</button>
+    <button class="bnav-btn" data-nav="expense" onclick="switchView('expense')"><svg class="ico-svg"><use href="#ic-expense"/></svg>ব্যয়</button>
+    <button class="bnav-btn" data-nav="report" onclick="switchView('report')"><svg class="ico-svg"><use href="#ic-chart"/></svg>হিসাব</button>
+    <button class="bnav-btn" data-nav="members" onclick="switchView('members')"><svg class="ico-svg"><use href="#ic-users"/></svg>সদস্য</button>
+  </nav>
+
+  <!-- Edit Member Profile Modal -->
+  <div id="editMemberModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>সদস্যের প্রোফাইল এডিট</h3>
+      <p>নাম, ঠিকানা ও পদ বাধ্যতামূলক; মোবাইল ও রক্তের গ্রুপ ঐচ্ছিক।</p>
+      <div class="form-grid">
+        <div class="field"><label>নাম <span class="req-star">*</span></label><input type="text" id="editMemName" required /></div>
+        <div class="field"><label>পদ <span class="req-star">*</span></label><input type="text" id="editMemRole" required /></div>
+        <div class="field"><label>ঠিকানা <span class="req-star">*</span></label><input type="text" id="editMemAddress" required /></div>
+        <div class="form-row-2">
+          <div class="field"><label>মোবাইল (ঐচ্ছিক)</label><input type="text" id="editMemPhone" /></div>
+          <div class="field">
+            <label>রক্তের গ্রুপ (ঐচ্ছিক)</label>
+            <select id="editMemBlood">
+              <option value="">ঐচ্ছিক</option>
+              <option value="A+">A+</option><option value="A-">A-</option>
+              <option value="B+">B+</option><option value="B-">B-</option>
+              <option value="O+">O+</option><option value="O-">O-</option>
+              <option value="AB+">AB+</option><option value="AB-">AB-</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeEditMemberModal()">বাতিল</button>
+        <button class="btn btn-teal" id="saveEditMemberBtn">আপডেট করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div id="confirmModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>ডিলিট নিশ্চিত করুন</h3>
+      <p id="confirmMessage"></p>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeConfirmModal()">বাতিল</button>
+        <button class="btn btn-danger" id="confirmOkBtn">হ্যাঁ, মুছুন</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'at_taqwa_foundation_v4';
+    const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
+    const BN_DAYS = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
+    const BN_DIGITS = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+
+    const VIEW_TITLES = {
+      home: 'আত্-তাক্বওয়া ফাউন্ডেশন',
+      income: 'সংগঠনের আয়',
+      expense: 'খাতভিত্তিক ব্যয়',
+      report: 'মাসিক হিসাব ও চাঁদা',
+      members: 'সদস্য প্রোফাইল',
+      bill: 'বিল ও রিপোর্ট ইমেজ',
+      security: 'সেটিংস ও পিন'
+    };
+
+    let state = loadState();
+    let pinBuffer = '';
+    let incFilter = 'all';
+    let pendingDelete = null;
+    let activeEditMemberId = null;
+
+    function toBnNum(val) { return String(val).replace(/\d/g, d => BN_DIGITS[d]); }
+    function formatMoney(val) {
+      const n = Number(val || 0);
+      return '৳ ' + toBnNum(Number.isInteger(n) ? n.toString() : n.toFixed(2));
+    }
+    function getTodayISO() {
+      const d = new Date();
+      return new Date(d - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+    }
+    function getCurrentMonthISO() { return getTodayISO().slice(0, 7); }
+    function getBnDay(dateStr) {
+      if (!dateStr) return '';
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return BN_DAYS[new Date(y, m - 1, d).getDay()];
+    }
+    function formatBnDate(dateStr) {
+      if (!dateStr) return '';
+      const [y, m, d] = dateStr.split('-');
+      return `${toBnNum(d)}-${toBnNum(m)}-${toBnNum(y)}`;
+    }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2300);
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('at_taqwa_foundation_v3') || localStorage.getItem('at_taqwa_foundation_v2') || localStorage.getItem('at_taqwa_foundation_v1');
+        if (raw) {
+          const p = JSON.parse(raw);
+          return {
+            pin: p.pin || '1234',
+            adminName: p.adminName || 'এম. রেজাউল',
+            members: Array.isArray(p.members) ? p.members.map(m => ({
+              ...m,
+              address: m.address || 'জীবননগর, চুয়াডাঙ্গা',
+              role: m.role || 'সদস্য',
+              phone: m.phone || '',
+              bloodGroup: m.bloodGroup || ''
+            })) : [],
+            incomes: Array.isArray(p.incomes) ? p.incomes : [],
+            expenses: Array.isArray(p.expenses) ? p.expenses : []
+          };
+        }
+      } catch (e) {}
+      return {
+        pin: '1234',
+        adminName: 'এম. রেজাউল',
+        members: [
+          { id: 101, name: 'মো: সোয়াইব', role: 'সাংগঠনিক সম্পাদক', address: 'আন্দুলবাড়ীয়া, জীবননগর, চুয়াডাঙ্গা', phone: '', bloodGroup: '', joinDate: '2025-10-10', active: true },
+          { id: 102, name: 'এম. রেজাউল', role: 'সদস্য ও সংগঠক', address: 'নিধিকুন্ডু, জীবননগর, চুয়াডাঙ্গা', phone: '', bloodGroup: '', joinDate: '2025-10-10', active: true }
+        ],
+        incomes: [],
+        expenses: []
+      };
+    }
+
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); renderAll(); }
+
+    function getDeleteLockInfo(createdAt) {
+      const elapsed = Date.now() - Number(createdAt || 0);
+      if (elapsed >= THREE_DAYS_MS) return { locked: true, label: '৩ দিন লক' };
+      const rem = Math.ceil((THREE_DAYS_MS - elapsed) / (24 * 60 * 60 * 1000));
+      return { locked: false, label: `${toBnNum(rem)} দিন বাকি` };
+    }
+
+    /* PIN Lock */
+    function renderPinDots() { document.querySelectorAll('.pin-dot').forEach((d, i) => d.classList.toggle('filled', i < pinBuffer.length)); }
+    function pressPin(d) {
+      if (pinBuffer.length >= 4) return;
+      pinBuffer += d; renderPinDots(); document.getElementById('lockError').textContent = '';
+      if (pinBuffer.length === 4) {
+        if (pinBuffer === state.pin) {
+          document.getElementById('lockScreen').style.display = 'none';
+          pinBuffer = ''; renderPinDots(); showToast('স্বাগতম!');
+        } else {
+          document.getElementById('lockError').textContent = 'ভুল পিন!';
+          setTimeout(() => { pinBuffer = ''; renderPinDots(); }, 350);
+        }
+      }
+    }
+    function clearPin() { pinBuffer = ''; renderPinDots(); }
+    function backspacePin() { pinBuffer = pinBuffer.slice(0, -1); renderPinDots(); }
+    function lockApp() { pinBuffer = ''; renderPinDots(); document.getElementById('lockScreen').style.display = 'flex'; }
+
+    function saveSettings() {
+      const n = document.getElementById('secAdminName').value.trim();
+      if (n) state.adminName = n;
+      saveState(); showToast('নাম সংরক্ষণ হয়েছে!');
+    }
+    function changePin() {
+      const oldP = document.getElementById('oldPinInput').value.trim();
+      const newP = document.getElementById('newPinInput').value.trim();
+      if (oldP !== state.pin) return showToast('বর্তমান পিন ভুল!');
+      if (newP.length < 4) return showToast('নতুন পিন অন্তত ৪ সংখ্যার হতে হবে।');
+      state.pin = newP; document.getElementById('oldPinInput').value = ''; document.getElementById('newPinInput').value = '';
+      saveState(); showToast('পিন পরিবর্তন হয়েছে!');
+    }
+
+    function switchView(name) {
+      document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+      const el = document.getElementById(`view-${name}`);
+      if (el) el.classList.add('active');
+      document.getElementById('topbarTitle').textContent = VIEW_TITLES[name] || 'আত্-তাক্বওয়া ফাউন্ডেশন';
+      document.getElementById('backHomeBtn').style.display = name === 'home' ? 'none' : 'inline-flex';
+      document.querySelectorAll('.bnav-btn').forEach(b => b.classList.toggle('active', b.dataset.nav === name));
+      if (name === 'bill') { toggleBillFields(); generateBillImage(); }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('liveTime').textContent = toBnNum(now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+      document.getElementById('liveDate').textContent = `${BN_DAYS[now.getDay()]}, ${formatBnDate(getTodayISO())}`;
+    }
+    setInterval(updateClock, 1000);
+
+    function requestDelete(key, id, createdAt, label) {
+      if (getDeleteLockInfo(createdAt).locked) return showToast('৩ দিন পার হয়ে যাওয়ায় ডিলিট লক!');
+      pendingDelete = { key, id, label };
+      document.getElementById('confirmMessage').textContent = `এই ${label}টি কি ডিলিট করতে চান?`;
+      document.getElementById('confirmModal').classList.add('open');
+    }
+    function closeConfirmModal() { document.getElementById('confirmModal').classList.remove('open'); pendingDelete = null; }
+    document.getElementById('confirmOkBtn').addEventListener('click', () => {
+      if (!pendingDelete) return;
+      state[pendingDelete.key] = state[pendingDelete.key].filter(x => x.id !== pendingDelete.id);
+      saveState(); showToast(`${pendingDelete.label} ডিলিট হয়েছে।`); closeConfirmModal();
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const safe = { ...state, pin: undefined };
+      const blob = new Blob([JSON.stringify(safe, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `at-taqwa-backup-${getTodayISO()}.json`; a.click();
+      URL.revokeObjectURL(url); showToast('ব্যাকআপ সেভ হয়েছে।');
+    });
+    document.getElementById('importBtn').addEventListener('click', () => document.getElementById('importFile').click());
+    document.getElementById('importFile').addEventListener('change', (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = (ev) => {
+        try {
+          const d = JSON.parse(ev.target.result);
+          state.members = Array.isArray(d.members) ? d.members : state.members;
+          state.incomes = Array.isArray(d.incomes) ? d.incomes : state.incomes;
+          state.expenses = Array.isArray(d.expenses) ? d.expenses : state.expenses;
+          if (d.adminName) state.adminName = d.adminName;
+          saveState(); showToast('ব্যাকআপ ইমপোর্ট হয়েছে!');
+        } catch { showToast('সঠিক JSON ফাইল দিন।'); }
+      };
+      r.readAsText(f); e.target.value = '';
+    });
+
+    function groupByDate(items) {
+      const map = {};
+      items.forEach(item => { const d = item.date || getTodayISO(); if (!map[d]) map[d] = []; map[d].push(item); });
+      return Object.keys(map).sort((a, b) => b.localeCompare(a)).map(date => ({ date, items: map[date] }));
+    }
+
+    /* Members Profile CRUD */
+    document.getElementById('memberForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('memName').value.trim();
+      const role = document.getElementById('memRole').value.trim();
+      const address = document.getElementById('memAddress').value.trim();
+      const phone = document.getElementById('memPhone').value.trim();
+      const bloodGroup = document.getElementById('memBlood').value.trim();
+      const joinDate = document.getElementById('memJoinDate').value || getTodayISO();
+
+      if (!name || !role || !address) return showToast('নাম, পদ ও ঠিকানা বাধ্যতামূলক!');
+
+      state.members.unshift({ id: Date.now(), name, role, address, phone, bloodGroup, joinDate, active: true });
+      document.getElementById('memName').value = '';
+      document.getElementById('memRole').value = '';
+      document.getElementById('memAddress').value = '';
+      document.getElementById('memPhone').value = '';
+      document.getElementById('memBlood').value = '';
+      saveState(); showToast('নতুন সদস্য প্রোফাইল যুক্ত হয়েছে!');
+    });
+
+    function openEditMemberModal(id) {
+      const m = state.members.find(x => x.id === id);
+      if (!m) return;
+      activeEditMemberId = id;
+      document.getElementById('editMemName').value = m.name || '';
+      document.getElementById('editMemRole').value = m.role || '';
+      document.getElementById('editMemAddress').value = m.address || '';
+      document.getElementById('editMemPhone').value = m.phone || '';
+      document.getElementById('editMemBlood').value = m.bloodGroup || '';
+      document.getElementById('editMemberModal').classList.add('open');
+    }
+    function closeEditMemberModal() { document.getElementById('editMemberModal').classList.remove('open'); activeEditMemberId = null; }
+    document.getElementById('saveEditMemberBtn').addEventListener('click', () => {
+      const m = state.members.find(x => x.id === activeEditMemberId);
+      if (!m) return;
+      const name = document.getElementById('editMemName').value.trim();
+      const role = document.getElementById('editMemRole').value.trim();
+      const address = document.getElementById('editMemAddress').value.trim();
+      if (!name || !role || !address) return showToast('নাম, পদ ও ঠিকানা বাধ্যতামূলক!');
+      m.name = name; m.role = role; m.address = address;
+      m.phone = document.getElementById('editMemPhone').value.trim();
+      m.bloodGroup = document.getElementById('editMemBlood').value.trim();
+      saveState(); showToast('প্রোফাইল আপডেট হয়েছে!'); closeEditMemberModal();
+    });
+
+    function toggleMemberActive(id) { const m = state.members.find(x => x.id === id); if (m) { m.active = !m.active; saveState(); } }
+
+    function populateMemberSelects() {
+      const opts = state.members.map(m => `<option value="${m.id}">${m.name} (${m.role})</option>`).join('');
+      const emptyOpt = `<option value="">আগে সদস্য যুক্ত করুন</option>`;
+      document.getElementById('incMemberSelect').innerHTML = opts || emptyOpt;
+      document.getElementById('memberHistorySelect').innerHTML = opts || emptyOpt;
+      document.getElementById('billMemberSelect').innerHTML = opts || emptyOpt;
+    }
+
+    function renderMembers() {
+      document.getElementById('memberCountBadge').textContent = `${toBnNum(state.members.length)} জন`;
+      const el = document.getElementById('memberList');
+      if (!state.members.length) return el.innerHTML = `<div class="empty-state">কোনো সদস্য যুক্ত নেই।</div>`;
+      el.innerHTML = state.members.map(m => {
+        const totalPaid = state.incomes.filter(i => i.type === 'chanda' && String(i.memberId) === String(m.id)).reduce((s, i) => s + Number(i.amount || 0), 0);
+        return `
+          <div class="item-row" style="margin-bottom:8px;">
+            <div class="item-top">
+              <div>
+                <div class="item-title">${m.name} <span class="badge badge-blue">${m.role}</span> <span class="badge ${m.active ? 'badge-green' : 'badge-gray'}">${m.active ? 'সক্রিয়' : 'নিষ্ক্রিয়'}</span></div>
+                <div class="item-meta">
+                  <span><svg class="ico-svg" style="width:14px;height:14px;"><use href="#ic-pin"/></svg> ${m.address}</span>
+                  ${m.phone ? `<span><svg class="ico-svg" style="width:14px;height:14px;"><use href="#ic-phone"/></svg> ${toBnNum(m.phone)}</span>` : ''}
+                  ${m.bloodGroup ? `<span class="badge badge-red"><svg class="ico-svg" style="width:12px;height:12px;"><use href="#ic-droplet"/></svg> ${m.bloodGroup}</span>` : ''}
+                </div>
+              </div>
+              <span class="amount amount-green">চাঁদা: ${formatMoney(totalPaid)}</span>
+            </div>
+            <div class="item-bottom">
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-outline btn-sm" onclick="openEditMemberModal(${m.id})"><svg class="ico-svg" style="width:14px;height:14px;"><use href="#ic-edit"/></svg> এডিট</button>
+                <button class="btn btn-outline btn-sm" onclick="toggleMemberActive(${m.id})">${m.active ? 'নিষ্ক্রিয়' : 'সক্রিয়'}</button>
+              </div>
+              <button class="btn btn-danger btn-sm" onclick="requestDelete('members', ${m.id}, Date.now() - 1000, 'সদস্য')"><svg class="ico-svg" style="width:14px;height:14px;"><use href="#ic-trash"/></svg> মুছুন</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    /* Income */
+    function toggleIncomeMemberField() { document.getElementById('incMemberWrap').style.display = document.getElementById('incType').value === 'chanda' ? 'flex' : 'none'; }
+    document.getElementById('incomeForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const type = document.getElementById('incType').value;
+      const memberId = type === 'chanda' ? document.getElementById('incMemberSelect').value : null;
+      const memberObj = state.members.find(m => String(m.id) === String(memberId));
+      const date = document.getElementById('incDate').value;
+      const month = document.getElementById('incMonth').value || date.slice(0, 7);
+      state.incomes.unshift({
+        id: Date.now(), createdAt: Date.now(), type,
+        memberId: memberObj ? memberObj.id : null, memberName: memberObj ? memberObj.name : '',
+        date, month, amount: parseFloat(document.getElementById('incAmount').value) || 0,
+        note: document.getElementById('incNote').value.trim()
+      });
+      document.getElementById('incAmount').value = ''; document.getElementById('incNote').value = '';
+      saveState(); showToast('আয় যুক্ত হয়েছে!');
+    });
+    function setIncFilter(f) { incFilter = f; renderIncomes(); }
+    document.getElementById('incFilterMonth').addEventListener('change', renderIncomes);
+
+    function renderIncomes() {
+      const mFilter = document.getElementById('incFilterMonth').value;
+      let items = [...state.incomes];
+      if (mFilter) items = items.filter(x => (x.month || x.date.slice(0, 7)) === mFilter);
+      if (incFilter !== 'all') items = items.filter(x => x.type === incFilter);
+      document.getElementById('incTotalPill').textContent = `মোট: ${formatMoney(items.reduce((s, x) => s + Number(x.amount || 0), 0))}`;
+      const list = document.getElementById('incomeList');
+      if (!items.length) return list.innerHTML = `<div class="empty-state">কোনো আয়ের হিসাব নেই।</div>`;
+      list.innerHTML = groupByDate(items).map(g => {
+        const daySum = g.items.reduce((s, x) => s + Number(x.amount || 0), 0);
+        return `
+          <div class="date-group">
+            <div class="date-group-header"><span>${formatBnDate(g.date)} (${getBnDay(g.date)})</span><span class="badge badge-green">${toBnNum(g.items.length)}টি</span></div>
+            <div class="date-group-body">
+              ${g.items.map(item => {
+                const lock = getDeleteLockInfo(item.createdAt);
+                return `
+                  <div class="item-row">
+                    <div class="item-top">
+                      <div>
+                        <div class="item-title">${item.type === 'chanda' ? (item.memberName || 'সদস্য') : item.note}</div>
+                        <div class="item-meta">
+                          <span class="badge ${item.type === 'chanda' ? 'badge-green' : 'badge-blue'}">${item.type === 'chanda' ? 'চাঁদা' : 'অন্যান্য আয়'}</span>
+                          <span>মাস: ${toBnNum(item.month || item.date.slice(0, 7))}</span>
+                          ${item.type === 'chanda' ? `<span>${item.note}</span>` : ''}
+                          <span class="badge ${lock.locked ? 'badge-red' : 'badge-gray'}">${lock.label}</span>
+                        </div>
+                      </div>
+                      <span class="amount amount-green">${formatMoney(item.amount)}</span>
+                    </div>
+                    <div class="item-bottom">
+                      <span style="font-size:0.78rem;color:var(--muted);">বার: ${getBnDay(item.date)}</span>
+                      ${lock.locked ? `<span class="badge badge-gray">লক</span>` : `<button class="btn btn-danger btn-sm" onclick="requestDelete('incomes', ${item.id}, ${item.createdAt || item.id}, 'আয়')">মুছুন</button>`}
+                    </div>
+                  </div>`;
+              }).join('')}
+            </div>
+            <div class="date-group-footer"><span>এই দিনের আয়</span><span class="amount amount-green">${formatMoney(daySum)}</span></div>
+          </div>`;
+      }).join('');
+    }
+
+    /* Expense */
+    document.getElementById('expenseForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const date = document.getElementById('expDate').value;
+      state.expenses.unshift({
+        id: Date.now(), createdAt: Date.now(), date, month: date.slice(0, 7),
+        category: document.getElementById('expCategory').value,
+        note: document.getElementById('expNote').value.trim(),
+        amount: parseFloat(document.getElementById('expAmount').value) || 0
+      });
+      document.getElementById('expNote').value = ''; document.getElementById('expAmount').value = '';
+      saveState(); showToast('ব্যয় যুক্ত হয়েছে!');
+    });
+    document.getElementById('expFilterMonth').addEventListener('change', renderExpenses);
+    document.getElementById('expFilterCat').addEventListener('change', renderExpenses);
+
+    function renderExpenses() {
+      const mFilter = document.getElementById('expFilterMonth').value;
+      const cFilter = document.getElementById('expFilterCat').value;
+      let items = [...state.expenses];
+      if (mFilter) items = items.filter(x => (x.month || x.date.slice(0, 7)) === mFilter);
+      if (cFilter !== 'all') items = items.filter(x => x.category === cFilter);
+      document.getElementById('expTotalPill').textContent = `মোট: ${formatMoney(items.reduce((s, x) => s + Number(x.amount || 0), 0))}`;
+      const list = document.getElementById('expenseList');
+      if (!items.length) return list.innerHTML = `<div class="empty-state">কোনো ব্যয়ের হিসাব নেই।</div>`;
+      list.innerHTML = groupByDate(items).map(g => {
+        const daySum = g.items.reduce((s, x) => s + Number(x.amount || 0), 0);
+        return `
+          <div class="date-group">
+            <div class="date-group-header"><span>${formatBnDate(g.date)} (${getBnDay(g.date)})</span><span class="badge badge-red">${toBnNum(g.items.length)}টি</span></div>
+            <div class="date-group-body">
+              ${g.items.map(item => {
+                const lock = getDeleteLockInfo(item.createdAt);
+                return `
+                  <div class="item-row">
+                    <div class="item-top">
+                      <div>
+                        <div class="item-title">${item.note}</div>
+                        <div class="item-meta"><span class="badge badge-amber">${item.category}</span><span class="badge ${lock.locked ? 'badge-red' : 'badge-gray'}">${lock.label}</span></div>
+                      </div>
+                      <span class="amount amount-red">${formatMoney(item.amount)}</span>
+                    </div>
+                    <div class="item-bottom">
+                      <span style="font-size:0.78rem;color:var(--muted);">বার: ${getBnDay(item.date)}</span>
+                      ${lock.locked ? `<span class="badge badge-gray">লক</span>` : `<button class="btn btn-danger btn-sm" onclick="requestDelete('expenses', ${item.id}, ${item.createdAt || item.id}, 'ব্যয়')">মুছুন</button>`}
+                    </div>
+                  </div>`;
+              }).join('')}
+            </div>
+            <div class="date-group-footer"><span>এই দিনের ব্যয়</span><span class="amount amount-red">${formatMoney(daySum)}</span></div>
+          </div>`;
+      }).join('');
+    }
+
+    /* Monthly Report & Member History */
+    function renderReport() {
+      const m = document.getElementById('reportMonth').value || getCurrentMonthISO();
+      const inc = state.incomes.filter(x => (x.month || x.date.slice(0, 7)) === m).reduce((s, x) => s + Number(x.amount || 0), 0);
+      const expItems = state.expenses.filter(x => (x.month || x.date.slice(0, 7)) === m);
+      const exp = expItems.reduce((s, x) => s + Number(x.amount || 0), 0);
+      const net = inc - exp;
+
+      document.getElementById('repIncome').textContent = formatMoney(inc);
+      document.getElementById('repExpense').textContent = formatMoney(exp);
+      const netEl = document.getElementById('repNet');
+      netEl.textContent = formatMoney(net);
+      netEl.className = `val ${net >= 0 ? 'amount-blue' : 'amount-red'}`;
+
+      const catMap = {};
+      expItems.forEach(x => { catMap[x.category] = (catMap[x.category] || 0) + Number(x.amount || 0); });
+      const catKeys = Object.keys(catMap);
+      document.getElementById('expenseCategoryBreakdown').innerHTML = catKeys.length
+        ? `<div class="date-group"><div class="date-group-header"><span>খাতভিত্তিক ব্যয় (${toBnNum(m)})</span></div><div class="date-group-body">${
+            catKeys.map(k => `<div class="item-row" style="flex-direction:row;justify-content:space-between;align-items:center;"><span>${k}</span><span class="amount amount-red">${formatMoney(catMap[k])}</span></div>`).join('')
+          }</div></div>`
+        : `<div class="empty-state">এই মাসে কোনো ব্যয় নেই।</div>`;
+
+      renderMemberHistory();
+    }
+
+    function renderMemberHistory() {
+      const memberId = document.getElementById('memberHistorySelect').value;
+      const sumBox = document.getElementById('memberHistorySummary');
+      const list = document.getElementById('memberHistoryList');
+      if (!memberId) { sumBox.style.display = 'none'; list.innerHTML = `<div class="empty-state">সদস্য নির্বাচন করুন।</div>`; return; }
+
+      const items = state.incomes.filter(x => x.type === 'chanda' && String(x.memberId) === String(memberId)).sort((a, b) => b.date.localeCompare(a.date));
+      const total = items.reduce((s, x) => s + Number(x.amount || 0), 0);
+      sumBox.style.display = 'flex';
+      sumBox.innerHTML = `<span>মোট জমা: <b>${toBnNum(items.length)} বার</b></span><span class="summary-pill amount-green">মোট চাঁদা: ${formatMoney(total)}</span>`;
+      if (!items.length) return list.innerHTML = `<div class="empty-state">এই সদস্যের কোনো চাঁদার রেকর্ড নেই।</div>`;
+      list.innerHTML = items.map(x => `
+        <div class="item-row" style="margin-bottom:8px;">
+          <div class="item-top">
+            <div>
+              <div class="item-title">${formatBnDate(x.date)} (${getBnDay(x.date)})</div>
+              <div class="item-meta"><span class="badge badge-blue">মাস: ${toBnNum(x.month || x.date.slice(0, 7))}</span><span>${x.note || 'মাসিক চাঁদা'}</span></div>
+            </div>
+            <span class="amount amount-green">${formatMoney(x.amount)}</span>
+          </div>
+        </div>`).join('');
+    }
+
+    /* Bill Image */
+    function toggleBillFields() {
+      const mode = document.getElementById('billMode').value;
+      document.getElementById('billMemberWrap').style.display = mode === 'member_chanda' ? 'flex' : 'none';
+      document.getElementById('billMonthWrap').style.display = mode === 'member_chanda' ? 'none' : 'flex';
+    }
+
+    function generateBillImage() {
+      const mode = document.getElementById('billMode')?.value || 'month_summary';
+      const month = document.getElementById('billMonth')?.value || getCurrentMonthISO();
+      const canvas = document.getElementById('billCanvas');
+      const ctx = canvas.getContext('2d');
+
+      let title = 'মাসিক আয়-ব্যয় রিপোর্ট', subtitle = `মাস: ${toBnNum(month)}`, rows = [], footerL = '', footerR = '';
+
+      if (mode === 'member_chanda') {
+        const memId = document.getElementById('billMemberSelect')?.value;
+        const mem = state.members.find(m => String(m.id) === String(memId));
+        const items = state.incomes.filter(x => x.type === 'chanda' && String(x.memberId) === String(memId));
+        title = mem ? `${mem.name} — চাঁদার বিবরণী` : 'সদস্যের চাঁদার বিবরণী';
+        subtitle = `মোট জমা: ${toBnNum(items.length)} বার`;
+        rows = items.map(x => ({ l: `${formatBnDate(x.date)} (${getBnDay(x.date)})`, r: formatMoney(x.amount) }));
+        footerL = `সদস্য: ${mem ? mem.name : '-'}`; footerR = `মোট: ${formatMoney(items.reduce((s, x) => s + Number(x.amount || 0), 0))}`;
+      } else if (mode === 'expense_cat') {
+        const expItems = state.expenses.filter(x => (x.month || x.date.slice(0, 7)) === month);
+        const map = {}; expItems.forEach(x => { map[x.category] = (map[x.category] || 0) + Number(x.amount || 0); });
+        title = 'খাতভিত্তিক ব্যয় রিপোর্ট'; subtitle = `মাস: ${toBnNum(month)}`;
+        rows = Object.keys(map).map(k => ({ l: k, r: formatMoney(map[k]) }));
+        footerL = `মাস: ${toBnNum(month)}`; footerR = `মোট ব্যয়: ${formatMoney(expItems.reduce((s, x) => s + Number(x.amount || 0), 0))}`;
+      } else {
+        const inc = state.incomes.filter(x => (x.month || x.date.slice(0, 7)) === month).reduce((s, x) => s + Number(x.amount || 0), 0);
+        const exp = state.expenses.filter(x => (x.month || x.date.slice(0, 7)) === month).reduce((s, x) => s + Number(x.amount || 0), 0);
+        rows = [{ l: 'মোট আয়', r: formatMoney(inc) }, { l: 'মোট ব্যয়', r: formatMoney(exp) }, { l: 'নিট স্থিতি', r: formatMoney(inc - exp) }];
+        footerL = `অ্যাডমিন: ${state.adminName}`; footerR = `স্থিতি: ${formatMoney(inc - exp)}`;
+      }
+
+      const visible = rows.slice(0, 14);
+      canvas.height = Math.max(430, 250 + visible.length * 38);
+
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const grad = ctx.createLinearGradient(0, 0, 600, 128);
+      grad.addColorStop(0, '#004734'); grad.addColorStop(1, '#006a4e');
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, 600, 128);
+      ctx.fillStyle = '#f42a41'; ctx.fillRect(0, 122, 600, 6);
+
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(28, 22, 44, 28);
+      ctx.fillStyle = '#006a4e'; ctx.fillRect(30, 24, 40, 24);
+      ctx.fillStyle = '#f42a41'; ctx.beginPath(); ctx.arc(48, 36, 8, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 26px "Hind Siliguri", sans-serif';
+      ctx.fillText('আত্-তাক্বওয়া ফাউন্ডেশন', 84, 44);
+      ctx.font = '18px "Hind Siliguri", sans-serif';
+      ctx.fillText(`${title} • ${subtitle}`, 28, 94);
+
+      let y = 172;
+      if (!visible.length) {
+        ctx.fillStyle = '#4b635b'; ctx.font = '20px "Hind Siliguri", sans-serif';
+        ctx.fillText('কোনো রেকর্ড পাওয়া যায়নি।', 28, y);
+      } else {
+        visible.forEach((row, i) => {
+          if (i % 2 === 0) { ctx.fillStyle = '#f4faf7'; ctx.fillRect(22, y - 24, 556, 34); }
+          ctx.fillStyle = '#06281e'; ctx.font = '17px "Hind Siliguri", sans-serif'; ctx.fillText(row.l.slice(0, 38), 32, y);
+          ctx.fillStyle = '#006a4e'; ctx.font = 'bold 18px "Hind Siliguri", sans-serif'; ctx.fillText(row.r, 420, y);
+          y += 38;
+        });
+      }
+
+      ctx.strokeStyle = '#f42a41'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(28, canvas.height - 76); ctx.lineTo(572, canvas.height - 76); ctx.stroke();
+      ctx.fillStyle = '#004734'; ctx.font = 'bold 20px "Hind Siliguri", sans-serif'; ctx.fillText(footerL, 28, canvas.height - 38);
+      ctx.fillStyle = '#f42a41'; ctx.fillText(footerR, 320, canvas.height - 38);
+    }
+
+    async function downloadBillImage() {
+      generateBillImage();
+      const canvas = document.getElementById('billCanvas');
+      const fileName = `at-taqwa-${document.getElementById('billMode').value}-${getTodayISO()}.png`;
+      canvas.toBlob(async (blob) => {
+        if (!blob) return showToast('ইমেজ তৈরি করা যায়নি।');
+        const file = new File([blob], fileName, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file], title: fileName }); showToast('বিল সেভ/শেয়ার হয়েছে!'); return; }
+          catch (e) { if (e && e.name === 'AbortError') return; }
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = fileName; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1500); showToast('ইমেজ সেভ হয়েছে!');
+      }, 'image/png');
+    }
+
+    function renderHome() {
+      const inc = state.incomes.reduce((s, x) => s + Number(x.amount || 0), 0);
+      const exp = state.expenses.reduce((s, x) => s + Number(x.amount || 0), 0);
+      const curM = getCurrentMonthISO();
+      const mInc = state.incomes.filter(x => (x.month || x.date.slice(0, 7)) === curM).reduce((s, x) => s + Number(x.amount || 0), 0);
+      const mExp = state.expenses.filter(x => (x.month || x.date.slice(0, 7)) === curM).reduce((s, x) => s + Number(x.amount || 0), 0);
+
+      document.getElementById('tileIncome').textContent = formatMoney(inc);
+      document.getElementById('tileExpense').textContent = formatMoney(exp);
+      document.getElementById('tileBalance').textContent = `স্থিতি: ${formatMoney(inc - exp)}`;
+      document.getElementById('tileMonthNet').textContent = formatMoney(mInc - mExp);
+      document.getElementById('tileMemberCount').textContent = `${toBnNum(state.members.length)} জন`;
+      document.getElementById('tileAdminName').textContent = state.adminName;
+      document.getElementById('secAdminName').value = state.adminName;
+    }
+
+    function renderAll() {
+      updateClock(); populateMemberSelects();
+      renderHome(); renderMembers(); renderIncomes(); renderExpenses(); renderReport();
+      toggleBillFields(); generateBillImage();
+    }
+
+    const today = getTodayISO(), curMonth = getCurrentMonthISO();
+    document.getElementById('incDate').value = today; document.getElementById('incMonth').value = curMonth;
+    document.getElementById('expDate').value = today; document.getElementById('memJoinDate').value = today;
+    document.getElementById('reportMonth').value = curMonth; document.getElementById('billMonth').value = curMonth;
+
+    renderAll();
+  </script>
+</body>
+</html>
